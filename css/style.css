@@ -636,3 +636,250 @@ button:focus-visible {
   border: 1px solid #d4a359 !important;
   font-family: "Playfair Display", Georgia, serif !important;
 }
+
+/* ========== 14. ACCESIBILIDAD, FORMULARIOS Y NUEVAS VISTAS ========== */
+button,
+input,
+select,
+textarea,
+.navbar__enlace,
+.sidebar__enlace {
+  min-height: 44px;
+}
+
+.sidebar__enlace {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* Jerarquía y consistencia de botones (A1, A3) */
+.btn-primario {
+  background-color: var(--color-primario);
+  color: var(--color-sobre-primario);
+  border: 2px solid var(--color-acento);
+}
+
+.btn-secundario {
+  background-color: var(--color-panel);
+  color: var(--color-titulo);
+  border: 1px solid var(--color-borde);
+}
+
+.btn-peligro {
+  background-color: var(--color-lomo-1);
+  color: #ffffff;
+  border: 1px solid var(--color-lomo-1);
+}
+
+.btn-pequeno {
+  min-height: 44px;
+  padding: 8px 14px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* Formularios accesibles y estados de error (A4, D2, B5, C4) */
+.panel-formulario {
+  width: min(100%, 640px);
+  margin: 0 auto;
+  padding: var(--space-lg);
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px var(--color-sombra);
+  text-align: left;
+}
+
+.form-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space-sm);
+}
+
+.form-grupo label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-titulo);
+}
+
+.form-grupo input,
+.form-grupo select,
+.form-grupo textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: var(--color-fondo);
+  color: var(--color-titulo);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.form-ayuda {
+  font-size: 0.8rem;
+  color: var(--color-texto);
+}
+
+.form-error {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-lomo-1);
+}
+
+.form-grupo.con-error input,
+.form-grupo.con-error select,
+.form-grupo.con-error textarea {
+  border: 2px solid var(--color-lomo-1);
+}
+
+.form-grupo.con-error .form-error {
+  display: flex;
+}
+
+/* Filtros y tarjetas de libros (E2) */
+.filtros-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  margin-bottom: var(--space-md);
+}
+
+.filtros-barra select,
+.filtros-barra input {
+  padding: 10px 14px;
+  background-color: var(--color-panel);
+  color: var(--color-titulo);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-sm);
+}
+
+.libros__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-md);
+}
+
+.libro-tarjeta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--space-md);
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px var(--color-sombra);
+}
+
+.libro-tarjeta__portada {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  padding: 12px;
+  background-color: var(--color-estante);
+  border: 1px solid var(--color-estante-borde);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-family: var(--font-heading);
+  color: var(--color-titulo);
+  overflow: hidden;
+}
+
+.libro-tarjeta__portada img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.libro-tarjeta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* Vista de detalle (detalle.html) */
+.detalle-contenedor {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 820px) {
+  .detalle-contenedor {
+    grid-template-columns: 260px 1fr;
+  }
+}
+
+.detalle-ficha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  padding: var(--space-sm);
+  background-color: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-sm);
+}
+
+/* Pestañas y tablas de gestión (login.html, admin.html, escritor.html) */
+.tabs-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--space-md);
+}
+
+.tabla-responsiva {
+  width: 100%;
+  overflow-x: auto;
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius-md);
+}
+
+.tabla-datos {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tabla-datos th,
+.tabla-datos td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tabla-datos th {
+  background-color: var(--color-estante);
+  color: var(--color-titulo);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+
+.estado-vacio {
+  padding: var(--space-lg);
+  text-align: center;
+  background-color: var(--color-panel);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radius-md);
+}

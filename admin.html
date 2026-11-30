@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <title>LibroDex | Panel de Administración</title>
+  </head>
+
+  <body>
+    <header id="portada" class="navbar">
+      <h1 class="navbar__logo"><a href="index.html">LibroDex</a></h1>
+      <button
+        type="button"
+        id="btnMenu"
+        class="btn-secundario btn-pequeno"
+        aria-expanded="false"
+        aria-controls="nav"
+      >
+        Menú
+      </button>
+      <button type="button" id="btnTema" class="btn-secundario btn-pequeno">
+        Tema
+      </button>
+      <nav id="nav" class="navbar__menu" aria-label="Navegación principal">
+        <ul class="navbar__lista"></ul>
+      </nav>
+    </header>
+
+    <aside class="sidebar" aria-labelledby="accesos-titulo">
+      <h2 id="accesos-titulo" class="sidebar__titulo">Accesos rápidos</h2>
+      <nav aria-label="Accesos rápidos">
+        <ul class="sidebar__lista"></ul>
+      </nav>
+    </aside>
+
+    <main class="contenido">
+      <header class="autores__encabezado">
+        <div class="autores__titulos">
+          <p class="etiqueta">Control Editorial</p>
+          <h2>Administración del Archivo</h2>
+          <p>Gestiona libros, autores y géneros literarios en MySQL.</p>
+        </div>
+      </header>
+
+      <div
+        class="tabs-barra"
+        role="tablist"
+        aria-label="Secciones de administración"
+      >
+        <button
+          type="button"
+          id="tabAdminLibros"
+          class="btn-primario btn-pequeno"
+          role="tab"
+          aria-selected="true"
+        >
+          Libros
+        </button>
+        <button
+          type="button"
+          id="tabAdminAutores"
+          class="btn-secundario btn-pequeno"
+          role="tab"
+          aria-selected="false"
+        >
+          Autores
+        </button>
+        <button
+          type="button"
+          id="tabAdminGeneros"
+          class="btn-secundario btn-pequeno"
+          role="tab"
+          aria-selected="false"
+        >
+          Géneros
+        </button>
+      </div>
+
+      <section id="panelAdminContenido" aria-live="polite">
+        <p>Cargando módulo de administración...</p>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <p>LibroDex · Proyecto Integrador de Programación Web y Bases de Datos</p>
+    </footer>
+
+    <script type="module" src="Javascript/admin.js"></script>
+  </body>
+</html>

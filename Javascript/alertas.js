@@ -1,23 +1,70 @@
 import Swal from "https://cdn.jsdelivr.net/npm/sweetalert2@11/+esm";
 
-export function mostrarAvisoFavorito(nombreAutor, fueAgregado) {
+function coloresTema() {
   const esOscuro = document.body.classList.contains("oscuro");
+  return {
+    background: esOscuro ? "#1e1b18" : "#ffffff",
+    color: esOscuro ? "#f7f3eb" : "#1e1b18",
+    confirmButtonColor: "#2e4f3e",
+    cancelButtonColor: "#a83232",
+    customClass: { popup: "librodex-toast" },
+  };
+}
 
+export function mostrarToast(titulo, icono = "success") {
   Swal.fire({
+    ...coloresTema(),
     toast: true,
     position: "top-end",
-    icon: fueAgregado ? "success" : "info",
-    title: fueAgregado
-      ? `${nombreAutor} añadido al archivo favorito`
-      : `${nombreAutor} retirado de favoritos`,
+    icon: icono,
+    title: titulo,
     showConfirmButton: false,
-    timer: 2200,
+    timer: 2400,
     timerProgressBar: true,
-    background: esOscuro ? "#1f1c18" : "#fcfaf6",
-    color: esOscuro ? "#f5efe6" : "#2c241b",
-    iconColor: fueAgregado ? "#d4a359" : "#3a5a40",
-    customClass: {
-      popup: "librodex-toast",
-    },
   });
 }
+
+export function mostrarAvisoFavorito(nombreItem, fueAgregado) {
+  mostrarToast(
+    fueAgregado
+      ? `"${nombreItem}" añadido a tus favoritos`
+      : `"${nombreItem}" retirado de favoritos`,
+    fueAgregado ? "success" : "info",
+  );
+}
+
+export function mostrarError(titulo, mensaje) {
+  return Swal.fire({
+    ...coloresTema(),
+    icon: "error",
+    title: titulo,
+    text: mensaje,
+    confirmButtonText: "Entendido",
+  });
+}
+
+export function mostrarExito(titulo, mensaje) {
+  return Swal.fire({
+    ...coloresTema(),
+    icon: "success",
+    title: titulo,
+    text: mensaje,
+    confirmButtonText: "Continuar",
+  });
+}
+
+export async function confirmarEliminacion(nombreElemento) {
+  const resultado = await Swal.fire({
+    ...coloresTema(),
+    icon: "warning",
+    title: "¿Confirmar eliminación?",
+    text: `Se eliminará "${nombreElemento}". Esta acción no se puede deshacer.`,
+    showCancelButton: true,
+    confirmButtonText: "Sí, eliminar",
+    cancelButtonText: "Cancelar",
+    focusCancel: true,
+  });
+  return resultado.isConfirmed;
+}
+
+export { Swal, coloresTema };

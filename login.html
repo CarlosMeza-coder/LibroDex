@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <title>LibroDex | Acceso y Registro</title>
+  </head>
+
+  <body>
+    <header id="portada" class="navbar">
+      <h1 class="navbar__logo"><a href="index.html">LibroDex</a></h1>
+      <button
+        type="button"
+        id="btnMenu"
+        class="btn-secundario btn-pequeno"
+        aria-expanded="false"
+        aria-controls="nav"
+      >
+        Menú
+      </button>
+      <button type="button" id="btnTema" class="btn-secundario btn-pequeno">
+        Tema
+      </button>
+      <nav id="nav" class="navbar__menu" aria-label="Navegación principal">
+        <ul class="navbar__lista"></ul>
+      </nav>
+    </header>
+
+    <aside class="sidebar" aria-labelledby="accesos-titulo">
+      <h2 id="accesos-titulo" class="sidebar__titulo">Accesos rápidos</h2>
+      <nav aria-label="Accesos rápidos">
+        <ul class="sidebar__lista"></ul>
+      </nav>
+    </aside>
+
+    <main class="contenido">
+      <section class="panel-formulario" aria-labelledby="tituloAcceso">
+        <div class="tabs-barra" role="tablist" aria-label="Modo de acceso">
+          <button
+            type="button"
+            id="tabLogin"
+            class="btn-primario btn-pequeno"
+            role="tab"
+            aria-selected="true"
+          >
+            Iniciar Sesión
+          </button>
+          <button
+            type="button"
+            id="tabRegistro"
+            class="btn-secundario btn-pequeno"
+            role="tab"
+            aria-selected="false"
+          >
+            Crear Cuenta
+          </button>
+        </div>
+
+        <form id="formLogin" novalidate>
+          <h2 id="tituloAcceso" style="margin-bottom: 1rem">
+            Entrar al archivo
+          </h2>
+
+          <div class="form-grupo" id="grupoLoginCorreo">
+            <label for="loginCorreo">Correo electrónico</label>
+            <input
+              type="email"
+              id="loginCorreo"
+              name="correo"
+              autocomplete="email"
+              placeholder="ejemplo@correo.com"
+              required
+            />
+            <span class="form-error" role="alert"
+              >⚠ Ingresa un correo electrónico válido.</span
+            >
+          </div>
+
+          <div class="form-grupo" id="grupoLoginPass">
+            <label for="loginPass">Contraseña</label>
+            <input
+              type="password"
+              id="loginPass"
+              name="password"
+              autocomplete="current-password"
+              required
+            />
+            <span class="form-error" role="alert"
+              >⚠ Escribe tu contraseña para continuar.</span
+            >
+          </div>
+
+          <button
+            type="submit"
+            id="btnSubmitLogin"
+            class="btn-primario"
+            style="width: 100%"
+          >
+            Iniciar Sesión
+          </button>
+        </form>
+
+        <form id="formRegistro" hidden novalidate>
+          <h2 style="margin-bottom: 1rem">Registrar nueva cuenta</h2>
+
+          <div class="form-grupo" id="grupoRegUsuario">
+            <label for="regUsuario">Nombre de usuario</label>
+            <input
+              type="text"
+              id="regUsuario"
+              name="nombre_usuario"
+              minlength="3"
+              placeholder="Ej. lector_clasico"
+              required
+            />
+            <span class="form-error" role="alert"
+              >⚠ El nombre de usuario debe tener al menos 3 caracteres.</span
+            >
+          </div>
+
+          <div class="form-grupo" id="grupoRegCorreo">
+            <label for="regCorreo">Correo electrónico</label>
+            <input
+              type="email"
+              id="regCorreo"
+              name="correo"
+              autocomplete="email"
+              placeholder="ejemplo@correo.com"
+              required
+            />
+            <span class="form-error" role="alert"
+              >⚠ Ingresa un correo electrónico válido (ej.
+              usuario@dominio.com).</span
+            >
+          </div>
+
+          <div class="form-grupo">
+            <label for="regTelefono">Teléfono (Opcional)</label>
+            <input
+              type="tel"
+              id="regTelefono"
+              name="telefono"
+              autocomplete="tel"
+              placeholder="Ej. 6121234567"
+            />
+            <span class="form-ayuda"
+              >Dato opcional. Se resguarda cifrado en la base de datos.</span
+            >
+          </div>
+
+          <div class="form-grupo" id="grupoRegPass">
+            <label for="regPass">Contraseña</label>
+            <input
+              type="password"
+              id="regPass"
+              name="password"
+              minlength="6"
+              autocomplete="new-password"
+              required
+            />
+            <span class="form-ayuda">Mínimo 6 caracteres.</span>
+            <span class="form-error" role="alert"
+              >⚠ La contraseña debe tener al menos 6 caracteres.</span
+            >
+          </div>
+
+          <div class="form-grupo">
+            <label for="regRol">Tipo de cuenta</label>
+            <select id="regRol" name="rol">
+              <option value="lector">
+                Lector (Explorar y guardar favoritos)
+              </option>
+              <option value="escritor">
+                Escritor (Publicar y gestionar mis obras)
+              </option>
+            </select>
+          </div>
+
+          <div
+            id="camposEscritor"
+            hidden
+            style="
+              padding-top: 8px;
+              border-top: 1px solid var(--color-borde);
+              margin-top: 12px;
+            "
+          >
+            <p class="etiqueta" style="margin-bottom: 10px">Ficha de Autor</p>
+
+            <div class="form-grupo" id="grupoAutorNombre">
+              <label for="regAutorNombre">Nombre literario o completo *</label>
+              <input
+                type="text"
+                id="regAutorNombre"
+                name="nombre_autor"
+                placeholder="Ej. Elena Garro"
+              />
+              <span class="form-error" role="alert"
+                >⚠ Indica el nombre de autor (mínimo 3 caracteres).</span
+              >
+            </div>
+
+            <div class="form-grupo" id="grupoAutorNac">
+              <label for="regAutorNac">Nacionalidad *</label>
+              <input
+                type="text"
+                id="regAutorNac"
+                name="nacionalidad"
+                placeholder="Ej. Mexicana"
+              />
+              <span class="form-error" role="alert"
+                >⚠ Indica la nacionalidad del autor.</span
+              >
+            </div>
+
+            <div class="form-grupo" id="grupoAutorAnio">
+              <label for="regAutorAnio">Año de nacimiento *</label>
+              <input
+                type="number"
+                id="regAutorAnio"
+                name="anio_nacimiento"
+                min="1000"
+                max="2026"
+                placeholder="Ej. 1916"
+              />
+              <span class="form-error" role="alert"
+                >⚠ Ingresa un año de nacimiento válido (4 dígitos).</span
+              >
+            </div>
+
+            <div class="form-grupo" id="grupoAutorBio">
+              <label for="regAutorBio">Biografía breve *</label>
+              <textarea
+                id="regAutorBio"
+                name="biografia"
+                rows="3"
+                placeholder="Reseña literaria del autor..."
+              ></textarea>
+              <span class="form-error" role="alert"
+                >⚠ Escribe una breve biografía para su ficha pública.</span
+              >
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="btnSubmitRegistro"
+            class="btn-primario"
+            style="width: 100%"
+          >
+            Crear Cuenta
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <p>LibroDex · Proyecto Integrador de Programación Web y Bases de Datos</p>
+    </footer>
+
+    <script type="module" src="Javascript/login.js"></script>
+  </body>
+</html>

@@ -4,25 +4,29 @@ require __DIR__ . '/db.php';
 
 function validarAutor(array $entrada): array
 {
-    $nombre    = trim($entrada['nombre'] ?? '');
-    $iniciales = strtoupper(trim($entrada['iniciales'] ?? ''));
-    $datos     = trim($entrada['datos'] ?? '');
-    $insignia  = trim($entrada['insignia'] ?? '');
+    $nombre       = trim($entrada['nombre'] ?? '');
+    $iniciales    = strtoupper(trim($entrada['iniciales'] ?? ''));
+    $nacionalidad = trim($entrada['nacionalidad'] ?? '');
+    $anioNac      = (int) ($entrada['anio_nacimiento'] ?? 0);
+    $anioFall     = isset($entrada['anio_fallecimiento']) && $entrada['anio_fallecimiento'] !== ''
+        ? (int) $entrada['anio_fallecimiento']
+        : null;
+    $insignia     = trim($entrada['insignia'] ?? 'Autor registrado');
+    $biografia    = trim($entrada['biografia'] ?? '');
 
-    if ($nombre === '' || $datos === '' || $insignia === '' || mb_strlen($nombre) < 3) {
-        responder(['error' => 'Datos inválidos: nombre (mínimo 3 caracteres), datos e insignia son obligatorios'], 422);
+    if ($nombre === '' || mb_strlen($nombre) < 3 || $nacionalidad === '' || $anioNac < 1 || $biografia === '') {
+        responder(['error' => 'Nombre, nacionalidad, año de nacimiento y biografía son obligatorios'], 422);
     }
 
     if ($iniciales === '') {
-        $palabras = preg_split('/\s+/', $nombre);
-        foreach (array_slice($palabras, 0, 3) as $p) {
+        foreach (array_slice(preg_split('/\s+/', $nombre), 0, 3) as $p) {
             $iniciales .= mb_strtoupper(mb_substr($p, 0, 1));
         }
     } elseif (mb_strlen($iniciales) < 2 || mb_strlen($iniciales) > 4) {
         responder(['error' => 'Las iniciales deben tener entre 2 y 4 caracteres'], 422);
     }
 
-    return [$iniciales, $nombre, $datos, $insignia];
+    return [$iniciales, $nombre, $nacionalidad, $anioNac, $anioFall, $insignia, $biografia];
 }
 
 try {
@@ -33,7 +37,7 @@ try {
     switch ($metodo) {
         case 'GET':
             if ($id !== null) {
-                $stmt = $pdo->prepare('SELECT id_autor AS id, iniciales, nombre, datos, insignia FROM autores WHERE id_autor = :id');
+                $stmt = $pdo->prepare('SELECT * FROM vw_autores_cuentas WHERE id = :id');
                 $stmt->execute(['id' => $id]);
                 $autor = $stmt->fetch();
 
@@ -45,64 +49,75 @@ try {
 
             $buscar = trim($_GET['buscar'] ?? '');
             $stmt = $pdo->prepare(
-                'SELECT id_autor AS id, iniciales, nombre, datos, insignia FROM autores WHERE nombre LIKE :buscar ORDER BY id_autor'
+                'SELECT * FROM vw_autores_cuentas WHERE nombre LIKE :buscar1 OR nacionalidad LIKE :buscar2 ORDER BY id'
             );
-            $stmt->execute(['buscar' => "%$buscar%"]);
+            $stmt->execute([
+                'buscar1' => "%$buscar%",
+                'buscar2' => "%$buscar%",
+            ]);
             responder($stmt->fetchAll(), 200);
 
         case 'POST':
-            [$iniciales, $nombre, $datos, $insignia] = validarAutor(leerJson());
+            requerirRol(['admin']);
+            [$iniciales, $nombre, $nacionalidad, $anioNac, $anioFall, $insignia, $biografia] = validarAutor(leerJson());
 
             $stmt = $pdo->prepare(
-                'INSERT INTO autores (iniciales, nombre, datos, insignia) VALUES (:iniciales, :nombre, :datos, :insignia)'
+                'INSERT INTO autores (iniciales, nombre, nacionalidad, anio_nacimiento, anio_fallecimiento, insignia, biografia)
+                 VALUES (:iniciales, :nombre, :nacionalidad, :anio_nac, :anio_fall, :insignia, :biografia)'
             );
             $stmt->execute([
-                'iniciales' => $iniciales,
-                'nombre'    => $nombre,
-                'datos'     => $datos,
-                'insignia'  => $insignia,
+                'iniciales'    => $iniciales,
+                'nombre'       => $nombre,
+                'nacionalidad' => $nacionalidad,
+                'anio_nac'     => $anioNac,
+                'anio_fall'    => $anioFall,
+                'insignia'     => $insignia,
+                'biografia'    => $biografia,
             ]);
 
             responder([
-                'id'        => (int) $pdo->lastInsertId(),
-                'iniciales' => $iniciales,
-                'nombre'    => $nombre,
-                'datos'     => $datos,
-                'insignia'  => $insignia,
+                'id'      => (int) $pdo->lastInsertId(),
+                'mensaje' => 'Autor creado correctamente',
             ], 201);
 
         case 'PUT':
+            $usuario = requerirRol(['admin', 'escritor']);
             if ($id === null) {
                 responder(['error' => 'Falta el id'], 400);
             }
-            [$iniciales, $nombre, $datos, $insignia] = validarAutor(leerJson());
 
-            $existe = $pdo->prepare('SELECT id_autor FROM autores WHERE id_autor = :id');
-            $existe->execute(['id' => $id]);
-            if (!$existe->fetch()) {
-                responder(['error' => 'No se encontró el autor'], 404);
+            if ($usuario['rol'] === 'escritor' && $usuario['id_autor'] !== $id) {
+                responder(['error' => 'Solo puedes editar tu propio perfil de autor'], 403);
             }
 
+            [$iniciales, $nombre, $nacionalidad, $anioNac, $anioFall, $insignia, $biografia] = validarAutor(leerJson());
+
             $stmt = $pdo->prepare(
-                'UPDATE autores SET iniciales = :iniciales, nombre = :nombre, datos = :datos, insignia = :insignia WHERE id_autor = :id'
+                'UPDATE autores
+                 SET iniciales = :iniciales, nombre = :nombre, nacionalidad = :nacionalidad,
+                     anio_nacimiento = :anio_nac, anio_fallecimiento = :anio_fall,
+                     insignia = :insignia, biografia = :biografia
+                 WHERE id_autor = :id'
             );
             $stmt->execute([
-                'iniciales' => $iniciales,
-                'nombre'    => $nombre,
-                'datos'     => $datos,
-                'insignia'  => $insignia,
-                'id'        => $id,
+                'iniciales'    => $iniciales,
+                'nombre'       => $nombre,
+                'nacionalidad' => $nacionalidad,
+                'anio_nac'     => $anioNac,
+                'anio_fall'    => $anioFall,
+                'insignia'     => $insignia,
+                'biografia'    => $biografia,
+                'id'           => $id,
             ]);
 
-            responder([
-                'id'        => $id,
-                'iniciales' => $iniciales,
-                'nombre'    => $nombre,
-                'datos'     => $datos,
-                'insignia'  => $insignia,
-            ], 200);
+            if ($stmt->rowCount() === 0) {
+                responder(['error' => 'No se encontró el autor o no hubo cambios'], 404);
+            }
+
+            responder(['mensaje' => 'Autor actualizado correctamente'], 200);
 
         case 'DELETE':
+            requerirRol(['admin']);
             if ($id === null) {
                 responder(['error' => 'Falta el id'], 400);
             }
@@ -121,5 +136,8 @@ try {
             responder(['error' => 'Método no permitido'], 405);
     }
 } catch (PDOException $e) {
-   responder(['error' => 'Error interno del servidor'], 500);
+    if ($e->getCode() === '23000') {
+        responder(['error' => 'No se puede eliminar un autor que tiene libros registrados'], 409);
+    }
+    responder(['error' => 'Error interno del servidor'], 500);
 }
