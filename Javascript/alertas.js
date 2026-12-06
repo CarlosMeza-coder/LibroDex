@@ -1,7 +1,10 @@
 import Swal from "https://cdn.jsdelivr.net/npm/sweetalert2@11/+esm";
 
 function coloresTema() {
-  const esOscuro = document.body.classList.contains("oscuro");
+  const esOscuro =
+    document.documentElement.getAttribute("data-theme") === "dark" ||
+    document.body.classList.contains("oscuro");
+
   return {
     background: esOscuro ? "#1e1b18" : "#ffffff",
     color: esOscuro ? "#f7f3eb" : "#1e1b18",

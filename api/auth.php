@@ -20,12 +20,26 @@ try {
             ], 200);
 
         case 'POST':
-            $accion  = $_GET['accion'] ?? 'login';
+            if (isset($_GET['accion'])) {
+                $accion = $_GET['accion'];
+            } else {
+                $accion = 'login';
+            }
+
             $entrada = leerJson();
 
             if ($accion === 'login') {
-                $correo   = trim($entrada['correo'] ?? '');
-                $password = $entrada['password'] ?? '';
+                if (isset($entrada['correo'])) {
+                    $correo = trim($entrada['correo']);
+                } else {
+                    $correo = '';
+                }
+
+                if (isset($entrada['password'])) {
+                    $password = $entrada['password'];
+                } else {
+                    $password = '';
+                }
 
                 if ($correo === '' || $password === '') {
                     responder(['error' => 'Correo y contraseña obligatorios'], 422);
@@ -47,12 +61,18 @@ try {
                     responder(['error' => 'Credenciales incorrectas'], 401);
                 }
 
+                if ($usuario['id_autor']) {
+                    $idAutor = (int) $usuario['id_autor'];
+                } else {
+                    $idAutor = null;
+                }
+
                 $_SESSION['usuario'] = [
                     'id_usuario'     => (int) $usuario['id_usuario'],
                     'nombre_usuario' => $usuario['nombre_usuario'],
                     'correo'         => $usuario['correo'],
                     'rol'            => $usuario['rol'],
-                    'id_autor'       => $usuario['id_autor'] ? (int) $usuario['id_autor'] : null,
+                    'id_autor'       => $idAutor,
                 ];
 
                 responder([
@@ -62,13 +82,38 @@ try {
             }
 
             if ($accion === 'registro') {
-                $usuario  = trim($entrada['nombre_usuario'] ?? '');
-                $correo   = trim($entrada['correo'] ?? '');
-                $password = $entrada['password'] ?? '';
-                $telefono = trim($entrada['telefono'] ?? '');
+                if (isset($entrada['nombre_usuario'])) {
+                    $usuario = trim($entrada['nombre_usuario']);
+                } else {
+                    $usuario = '';
+                }
+
+                if (isset($entrada['correo'])) {
+                    $correo = trim($entrada['correo']);
+                } else {
+                    $correo = '';
+                }
+
+                if (isset($entrada['password'])) {
+                    $password = $entrada['password'];
+                } else {
+                    $password = '';
+                }
+
+                if (isset($entrada['telefono'])) {
+                    $telefono = trim($entrada['telefono']);
+                } else {
+                    $telefono = '';
+                }
 
                 if (mb_strlen($usuario) < 3 || !filter_var($correo, FILTER_VALIDATE_EMAIL) || mb_strlen($password) < 6) {
                     responder(['error' => 'Verifica usuario (mín. 3), correo válido y contraseña (mín. 6)'], 422);
+                }
+
+                if ($telefono === '') {
+                    $telefonoFinal = null;
+                } else {
+                    $telefonoFinal = $telefono;
                 }
 
                 $stmt = $pdo->prepare('CALL sp_registrar_usuario(:usuario, :correo, :pass, :tel, :rol, :llave)');
@@ -76,7 +121,7 @@ try {
                     'usuario' => $usuario,
                     'correo'  => $correo,
                     'pass'    => $password,
-                    'tel'     => $telefono === '' ? null : $telefono,
+                    'tel'     => $telefonoFinal,
                     'rol'     => 'lector',
                     'llave'   => $config['aes_key'],
                 ]);
@@ -85,14 +130,53 @@ try {
             }
 
             if ($accion === 'registro_escritor') {
-                $usuario      = trim($entrada['nombre_usuario'] ?? '');
-                $correo       = trim($entrada['correo'] ?? '');
-                $password     = $entrada['password'] ?? '';
-                $telefono     = trim($entrada['telefono'] ?? '');
-                $nombreAutor  = trim($entrada['nombre_autor'] ?? '');
-                $nacionalidad = trim($entrada['nacionalidad'] ?? '');
-                $anioNac      = (int) ($entrada['anio_nacimiento'] ?? 0);
-                $biografia    = trim($entrada['biografia'] ?? '');
+                if (isset($entrada['nombre_usuario'])) {
+                    $usuario = trim($entrada['nombre_usuario']);
+                } else {
+                    $usuario = '';
+                }
+
+                if (isset($entrada['correo'])) {
+                    $correo = trim($entrada['correo']);
+                } else {
+                    $correo = '';
+                }
+
+                if (isset($entrada['password'])) {
+                    $password = $entrada['password'];
+                } else {
+                    $password = '';
+                }
+
+                if (isset($entrada['telefono'])) {
+                    $telefono = trim($entrada['telefono']);
+                } else {
+                    $telefono = '';
+                }
+
+                if (isset($entrada['nombre_autor'])) {
+                    $nombreAutor = trim($entrada['nombre_autor']);
+                } else {
+                    $nombreAutor = '';
+                }
+
+                if (isset($entrada['nacionalidad'])) {
+                    $nacionalidad = trim($entrada['nacionalidad']);
+                } else {
+                    $nacionalidad = '';
+                }
+
+                if (isset($entrada['anio_nacimiento'])) {
+                    $anioNac = (int) $entrada['anio_nacimiento'];
+                } else {
+                    $anioNac = 0;
+                }
+
+                if (isset($entrada['biografia'])) {
+                    $biografia = trim($entrada['biografia']);
+                } else {
+                    $biografia = '';
+                }
 
                 if (
                     mb_strlen($usuario) < 3 ||
@@ -104,6 +188,12 @@ try {
                     $biografia === ''
                 ) {
                     responder(['error' => 'Completa todos los campos obligatorios del escritor'], 422);
+                }
+
+                if ($telefono === '') {
+                    $telefonoFinal = null;
+                } else {
+                    $telefonoFinal = $telefono;
                 }
 
                 $iniciales = '';
@@ -118,7 +208,7 @@ try {
                     'usuario' => $usuario,
                     'correo'  => $correo,
                     'pass'    => $password,
-                    'tel'     => $telefono === '' ? null : $telefono,
+                    'tel'     => $telefonoFinal,
                     'llave'   => $config['aes_key'],
                     'ini'     => $iniciales,
                     'nombre'  => $nombreAutor,

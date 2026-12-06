@@ -4,22 +4,56 @@ require __DIR__ . '/db.php';
 
 function validarAutor(array $entrada): array
 {
-    $nombre       = trim($entrada['nombre'] ?? '');
-    $iniciales    = strtoupper(trim($entrada['iniciales'] ?? ''));
-    $nacionalidad = trim($entrada['nacionalidad'] ?? '');
-    $anioNac      = (int) ($entrada['anio_nacimiento'] ?? 0);
-    $anioFall     = isset($entrada['anio_fallecimiento']) && $entrada['anio_fallecimiento'] !== ''
-        ? (int) $entrada['anio_fallecimiento']
-        : null;
-    $insignia     = trim($entrada['insignia'] ?? 'Autor registrado');
-    $biografia    = trim($entrada['biografia'] ?? '');
+    if (isset($entrada['nombre'])) {
+        $nombre = trim($entrada['nombre']);
+    } else {
+        $nombre = '';
+    }
+
+    if (isset($entrada['iniciales'])) {
+        $iniciales = strtoupper(trim($entrada['iniciales']));
+    } else {
+        $iniciales = '';
+    }
+
+    if (isset($entrada['nacionalidad'])) {
+        $nacionalidad = trim($entrada['nacionalidad']);
+    } else {
+        $nacionalidad = '';
+    }
+
+    if (isset($entrada['anio_nacimiento'])) {
+        $anioNac = (int) $entrada['anio_nacimiento'];
+    } else {
+        $anioNac = 0;
+    }
+
+    if (isset($entrada['anio_fallecimiento']) && $entrada['anio_fallecimiento'] !== '') {
+        $anioFall = (int) $entrada['anio_fallecimiento'];
+    } else {
+        $anioFall = null;
+    }
+
+    if (isset($entrada['insignia'])) {
+        $insignia = trim($entrada['insignia']);
+    } else {
+        $insignia = 'Autor registrado';
+    }
+
+    if (isset($entrada['biografia'])) {
+        $biografia = trim($entrada['biografia']);
+    } else {
+        $biografia = '';
+    }
 
     if ($nombre === '' || mb_strlen($nombre) < 3 || $nacionalidad === '' || $anioNac < 1 || $biografia === '') {
         responder(['error' => 'Nombre, nacionalidad, año de nacimiento y biografía son obligatorios'], 422);
     }
 
     if ($iniciales === '') {
-        foreach (array_slice(preg_split('/\s+/', $nombre), 0, 3) as $p) {
+        $palabras = preg_split('/\s+/', $nombre);
+        $primerasTres = array_slice($palabras, 0, 3);
+        foreach ($primerasTres as $p) {
             $iniciales .= mb_strtoupper(mb_substr($p, 0, 1));
         }
     } elseif (mb_strlen($iniciales) < 2 || mb_strlen($iniciales) > 4) {
@@ -32,7 +66,12 @@ function validarAutor(array $entrada): array
 try {
     $pdo    = conectar();
     $metodo = $_SERVER['REQUEST_METHOD'];
-    $id     = isset($_GET['id']) ? (int) $_GET['id'] : null;
+
+    if (isset($_GET['id'])) {
+        $id = (int) $_GET['id'];
+    } else {
+        $id = null;
+    }
 
     switch ($metodo) {
         case 'GET':
@@ -47,7 +86,12 @@ try {
                 responder($autor, 200);
             }
 
-            $buscar = trim($_GET['buscar'] ?? '');
+            if (isset($_GET['buscar'])) {
+                $buscar = trim($_GET['buscar']);
+            } else {
+                $buscar = '';
+            }
+
             $stmt = $pdo->prepare(
                 'SELECT * FROM vw_autores_cuentas WHERE nombre LIKE :buscar1 OR nacionalidad LIKE :buscar2 ORDER BY id'
             );
@@ -59,20 +103,21 @@ try {
 
         case 'POST':
             requerirRol(['admin']);
-            [$iniciales, $nombre, $nacionalidad, $anioNac, $anioFall, $insignia, $biografia] = validarAutor(leerJson());
+            $entrada = leerJson();
+            $datos   = validarAutor($entrada);
 
             $stmt = $pdo->prepare(
                 'INSERT INTO autores (iniciales, nombre, nacionalidad, anio_nacimiento, anio_fallecimiento, insignia, biografia)
                  VALUES (:iniciales, :nombre, :nacionalidad, :anio_nac, :anio_fall, :insignia, :biografia)'
             );
             $stmt->execute([
-                'iniciales'    => $iniciales,
-                'nombre'       => $nombre,
-                'nacionalidad' => $nacionalidad,
-                'anio_nac'     => $anioNac,
-                'anio_fall'    => $anioFall,
-                'insignia'     => $insignia,
-                'biografia'    => $biografia,
+                'iniciales'    => $datos[0],
+                'nombre'       => $datos[1],
+                'nacionalidad' => $datos[2],
+                'anio_nac'     => $datos[3],
+                'anio_fall'    => $datos[4],
+                'insignia'     => $datos[5],
+                'biografia'    => $datos[6],
             ]);
 
             responder([
@@ -90,7 +135,8 @@ try {
                 responder(['error' => 'Solo puedes editar tu propio perfil de autor'], 403);
             }
 
-            [$iniciales, $nombre, $nacionalidad, $anioNac, $anioFall, $insignia, $biografia] = validarAutor(leerJson());
+            $entrada = leerJson();
+            $datos   = validarAutor($entrada);
 
             $stmt = $pdo->prepare(
                 'UPDATE autores
@@ -100,13 +146,13 @@ try {
                  WHERE id_autor = :id'
             );
             $stmt->execute([
-                'iniciales'    => $iniciales,
-                'nombre'       => $nombre,
-                'nacionalidad' => $nacionalidad,
-                'anio_nac'     => $anioNac,
-                'anio_fall'    => $anioFall,
-                'insignia'     => $insignia,
-                'biografia'    => $biografia,
+                'iniciales'    => $datos[0],
+                'nombre'       => $datos[1],
+                'nacionalidad' => $datos[2],
+                'anio_nac'     => $datos[3],
+                'anio_fall'    => $datos[4],
+                'insignia'     => $datos[5],
+                'biografia'    => $datos[6],
                 'id'           => $id,
             ]);
 

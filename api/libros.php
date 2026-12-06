@@ -4,20 +4,88 @@ require __DIR__ . '/db.php';
 
 function validarLibro(array $entrada, array $usuario): array
 {
-    $idAutor   = $usuario['rol'] === 'escritor'
-        ? (int) ($usuario['id_autor'] ?? 0)
-        : (int) ($entrada['id_autor'] ?? 0);
-    $idGenero  = (int) ($entrada['id_genero'] ?? 0);
-    $titulo    = trim($entrada['titulo'] ?? '');
-    $anio      = (int) ($entrada['anio_publicacion'] ?? 0);
-    $editorial = trim($entrada['editorial'] ?? '');
-    $paginas   = (int) ($entrada['paginas'] ?? 0);
-    $isbn      = trim($entrada['isbn'] ?? '');
-    $sinopsis  = trim($entrada['sinopsis'] ?? '');
-    $portada   = trim($entrada['portada_url'] ?? '');
+    if ($usuario['rol'] === 'escritor') {
+        if (isset($usuario['id_autor'])) {
+            $idAutor = (int) $usuario['id_autor'];
+        } else {
+            $idAutor = 0;
+        }
+    } else {
+        if (isset($entrada['id_autor'])) {
+            $idAutor = (int) $entrada['id_autor'];
+        } else {
+            $idAutor = 0;
+        }
+    }
+
+    if (isset($entrada['id_genero'])) {
+        $idGenero = (int) $entrada['id_genero'];
+    } else {
+        $idGenero = 0;
+    }
+
+    if (isset($entrada['titulo'])) {
+        $titulo = trim($entrada['titulo']);
+    } else {
+        $titulo = '';
+    }
+
+    if (isset($entrada['anio_publicacion'])) {
+        $anio = (int) $entrada['anio_publicacion'];
+    } else {
+        $anio = 0;
+    }
+
+    if (isset($entrada['editorial'])) {
+        $editorial = trim($entrada['editorial']);
+    } else {
+        $editorial = '';
+    }
+
+    if (isset($entrada['paginas'])) {
+        $paginas = (int) $entrada['paginas'];
+    } else {
+        $paginas = 0;
+    }
+
+    if (isset($entrada['isbn'])) {
+        $isbn = trim($entrada['isbn']);
+    } else {
+        $isbn = '';
+    }
+
+    if (isset($entrada['sinopsis'])) {
+        $sinopsis = trim($entrada['sinopsis']);
+    } else {
+        $sinopsis = '';
+    }
+
+    if (isset($entrada['portada_url'])) {
+        $portada = trim($entrada['portada_url']);
+    } else {
+        $portada = '';
+    }
 
     if ($idAutor <= 0 || $idGenero <= 0 || mb_strlen($titulo) < 2 || $anio < 1 || $paginas <= 0 || $sinopsis === '') {
         responder(['error' => 'Autor, género, título, año, páginas y sinopsis son obligatorios'], 422);
+    }
+
+    if ($editorial === '') {
+        $editorialFinal = null;
+    } else {
+        $editorialFinal = $editorial;
+    }
+
+    if ($isbn === '') {
+        $isbnFinal = null;
+    } else {
+        $isbnFinal = $isbn;
+    }
+
+    if ($portada === '') {
+        $portadaFinal = null;
+    } else {
+        $portadaFinal = $portada;
     }
 
     return [
@@ -25,18 +93,23 @@ function validarLibro(array $entrada, array $usuario): array
         $idGenero,
         $titulo,
         $anio,
-        $editorial === '' ? null : $editorial,
+        $editorialFinal,
         $paginas,
-        $isbn === '' ? null : $isbn,
+        $isbnFinal,
         $sinopsis,
-        $portada === '' ? null : $portada,
+        $portadaFinal,
     ];
 }
 
 try {
     $pdo    = conectar();
     $metodo = $_SERVER['REQUEST_METHOD'];
-    $id     = isset($_GET['id']) ? (int) $_GET['id'] : null;
+
+    if (isset($_GET['id'])) {
+        $id = (int) $_GET['id'];
+    } else {
+        $id = null;
+    }
 
     switch ($metodo) {
         case 'GET':
@@ -51,9 +124,23 @@ try {
                 responder($libro, 200);
             }
 
-            $buscar   = trim($_GET['buscar'] ?? '');
-            $idGenero = isset($_GET['id_genero']) && $_GET['id_genero'] !== '' ? (int) $_GET['id_genero'] : null;
-            $idAutor  = isset($_GET['id_autor']) && $_GET['id_autor'] !== '' ? (int) $_GET['id_autor'] : null;
+            if (isset($_GET['buscar'])) {
+                $buscar = trim($_GET['buscar']);
+            } else {
+                $buscar = '';
+            }
+
+            if (isset($_GET['id_genero']) && $_GET['id_genero'] !== '') {
+                $idGenero = (int) $_GET['id_genero'];
+            } else {
+                $idGenero = null;
+            }
+
+            if (isset($_GET['id_autor']) && $_GET['id_autor'] !== '') {
+                $idAutor = (int) $_GET['id_autor'];
+            } else {
+                $idAutor = null;
+            }
 
             $sql = 'SELECT * FROM vw_catalogo_libros WHERE (titulo LIKE :buscar1 OR autor LIKE :buscar2)';
             $params = [
@@ -77,7 +164,17 @@ try {
 
         case 'POST':
             $usuario = requerirRol(['admin', 'escritor']);
-            [$idAutor, $idGenero, $titulo, $anio, $editorial, $paginas, $isbn, $sinopsis, $portada] = validarLibro(leerJson(), $usuario);
+            $datos   = validarLibro(leerJson(), $usuario);
+
+            $idAutor   = $datos[0];
+            $idGenero  = $datos[1];
+            $titulo    = $datos[2];
+            $anio      = $datos[3];
+            $editorial = $datos[4];
+            $paginas   = $datos[5];
+            $isbn      = $datos[6];
+            $sinopsis  = $datos[7];
+            $portada   = $datos[8];
 
             $stmt = $pdo->prepare(
                 'CALL sp_registrar_libro(:id_autor, :id_genero, :titulo, :anio, :editorial, :paginas, :isbn, :sinopsis, :portada, @id_libro)'
@@ -119,7 +216,17 @@ try {
                 responder(['error' => 'Solo puedes editar tus propias obras'], 403);
             }
 
-            [$idAutor, $idGenero, $titulo, $anio, $editorial, $paginas, $isbn, $sinopsis, $portada] = validarLibro(leerJson(), $usuario);
+            $datos = validarLibro(leerJson(), $usuario);
+
+            $idAutor   = $datos[0];
+            $idGenero  = $datos[1];
+            $titulo    = $datos[2];
+            $anio      = $datos[3];
+            $editorial = $datos[4];
+            $paginas   = $datos[5];
+            $isbn      = $datos[6];
+            $sinopsis  = $datos[7];
+            $portada   = $datos[8];
 
             $stmt = $pdo->prepare(
                 'UPDATE libros

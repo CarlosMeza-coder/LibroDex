@@ -21,7 +21,14 @@ try {
 
         case 'POST':
             $entrada = leerJson();
-            $idLibro = (int) ($entrada['id_libro'] ?? $entrada['libro_id'] ?? 0);
+
+            if (isset($entrada['id_libro'])) {
+                $idLibro = (int) $entrada['id_libro'];
+            } elseif (isset($entrada['libro_id'])) {
+                $idLibro = (int) $entrada['libro_id'];
+            } else {
+                $idLibro = 0;
+            }
 
             if ($idLibro <= 0) {
                 responder(['error' => 'ID de libro no válido'], 422);
@@ -36,7 +43,14 @@ try {
             responder(['mensaje' => 'Agregado a favoritos'], 201);
 
         case 'DELETE':
-            $idLibro = (int) ($_GET['id_libro'] ?? $_GET['libro_id'] ?? 0);
+            if (isset($_GET['id_libro'])) {
+                $idLibro = (int) $_GET['id_libro'];
+            } elseif (isset($_GET['libro_id'])) {
+                $idLibro = (int) $_GET['libro_id'];
+            } else {
+                $idLibro = 0;
+            }
+
             if ($idLibro <= 0) {
                 responder(['error' => 'Falta el id_libro'], 400);
             }

@@ -93,6 +93,31 @@ body.oscuro {
   --color-sombra-fuerte: rgba(0, 0, 0, 0.5);
 }
 
+body.claro {
+  --color-fondo: #f7f3eb;
+  --color-panel: #ffffff;
+  --color-borde: #dcd3c4;
+  --color-titulo: #1e1b18;
+  --color-texto: #3d3730;
+  --color-primario: #2e4f3e;
+  --color-sobre-primario: #f7f3eb;
+  --color-acento: #c89b53;
+}
+
+.librodex-toast .swal2-input,
+.librodex-toast .swal2-select,
+.librodex-toast .swal2-textarea {
+  background-color: var(--color-fondo);
+  color: var(--color-titulo);
+  border: 1px solid var(--color-borde);
+  font-family: inherit;
+}
+
+.librodex-toast .swal2-select option {
+  background-color: var(--color-panel);
+  color: var(--color-titulo);
+}
+
 /* ========== 2. RESET Y BASE ========== */
 * {
   margin: 0;
@@ -882,4 +907,18 @@ textarea:focus-visible {
   background-color: var(--color-panel);
   border: 1px dashed var(--color-borde);
   border-radius: var(--radius-md);
+}
+
+.librodex-toast .swal2-input,
+.librodex-toast .swal2-select,
+.librodex-toast .swal2-textarea {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  border: 1px solid rgba(150, 140, 125, 0.4);
+  font-family: inherit;
+}
+
+.librodex-toast .swal2-select option {
+  background-color: #1e1b18;
+  color: #f7f3eb;
 }

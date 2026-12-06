@@ -13,13 +13,25 @@ export function inicializarInterfazBase() {
   }
 
   const btnTema = document.getElementById("btnTema");
-  if (localStorage.getItem("tema") === "oscuro") {
+  const temaGuardado = localStorage.getItem("tema");
+  const prefiereOscuro = window.matchMedia(
+    "(prefers-color-scheme: dark)",
+  ).matches;
+
+  if (temaGuardado === "oscuro" || (!temaGuardado && prefiereOscuro)) {
     document.body.classList.add("oscuro");
+    document.body.classList.remove("claro");
+  } else {
+    document.body.classList.add("claro");
+    document.body.classList.remove("oscuro");
   }
+
   if (btnTema) {
     btnTema.addEventListener("click", () => {
-      const oscuro = document.body.classList.toggle("oscuro");
-      localStorage.setItem("tema", oscuro ? "oscuro" : "claro");
+      const ahoraEsOscuro = !document.body.classList.contains("oscuro");
+      document.body.classList.toggle("oscuro", ahoraEsOscuro);
+      document.body.classList.toggle("claro", !ahoraEsOscuro);
+      localStorage.setItem("tema", ahoraEsOscuro ? "oscuro" : "claro");
     });
   }
 }
@@ -41,7 +53,7 @@ export async function cerrarSesion() {
     window.location.href = "index.html";
   }, 800);
 }
-
+ 
 export async function configurarNavegacion(paginaActual = "") {
   inicializarInterfazBase();
   const usuario = await obtenerSesion();
@@ -96,3 +108,4 @@ export async function configurarNavegacion(paginaActual = "") {
 
   return usuario;
 }
+ 

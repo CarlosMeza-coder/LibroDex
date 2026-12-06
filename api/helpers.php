@@ -11,7 +11,12 @@ function responder(mixed $datos, int $codigo = 200): never
 function leerJson(): array
 {
     $datos = json_decode(file_get_contents('php://input'), true);
-    return is_array($datos) ? $datos : [];
+
+    if (is_array($datos)) {
+        return $datos;
+    } else {
+        return [];
+    }
 }
 
 function iniciarSesion(): void

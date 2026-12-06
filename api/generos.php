@@ -5,7 +5,12 @@ require __DIR__ . '/db.php';
 try {
     $pdo    = conectar();
     $metodo = $_SERVER['REQUEST_METHOD'];
-    $id     = isset($_GET['id']) ? (int) $_GET['id'] : null;
+
+    if (isset($_GET['id'])) {
+        $id = (int) $_GET['id'];
+    } else {
+        $id = null;
+    }
 
     switch ($metodo) {
         case 'GET':
@@ -14,9 +19,19 @@ try {
 
         case 'POST':
             requerirRol(['admin']);
-            $entrada     = leerJson();
-            $nombre      = trim($entrada['nombre'] ?? '');
-            $descripcion = trim($entrada['descripcion'] ?? '');
+            $entrada = leerJson();
+
+            if (isset($entrada['nombre'])) {
+                $nombre = trim($entrada['nombre']);
+            } else {
+                $nombre = '';
+            }
+
+            if (isset($entrada['descripcion'])) {
+                $descripcion = trim($entrada['descripcion']);
+            } else {
+                $descripcion = '';
+            }
 
             if (mb_strlen($nombre) < 3 || $descripcion === '') {
                 responder(['error' => 'Nombre (mínimo 3 caracteres) y descripción son obligatorios'], 422);
